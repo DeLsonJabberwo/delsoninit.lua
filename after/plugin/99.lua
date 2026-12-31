@@ -5,7 +5,7 @@ _99.setup({
         path = "/tmp/99.debug",
         print_on_error = true,
     },
-    model = "opencode-go/kimi-k2.5",
+    model = "opencode-go/kimi-k2.6",
 })
 vim.keymap.set("v", "<leader>kv", function() _99.visual() end)
 vim.keymap.set("n", "<leader>kx", function() _99.stop_all_requests() end)

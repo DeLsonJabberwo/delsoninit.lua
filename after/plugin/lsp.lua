@@ -61,152 +61,155 @@ end)
 -- local lua_opts = lsp.nvim_lua_ls()
 -- require('lspconfig').lua_ls.setup(lua_opts)
 
-require('mason').setup({})
-require('mason-lspconfig').setup({
-	ensure_installed = {
-        'gopls',
-        'rust_analyzer',
-        'lua_ls',
-        'jdtls',
-        'bashls',
-        'cmake',
-        'clangd',
-        'html',
-        'pylsp',
-        'cssls',
-        'ts_ls',
-        'tailwindcss',
-        'eslint',
-        'htmx',
-        'templ',
-        'marksman',
-        'jsonls',
-        'yamlls',
+-- mason-lspconfig v2 removed `handlers` and uses vim.lsp.enable().
+-- Configure servers with vim.lsp.config (merges with nvim-lspconfig defaults).
+local capabilities = require("cmp_nvim_lsp").default_capabilities()
+vim.lsp.config("*", {
+    capabilities = capabilities,
+})
+
+vim.lsp.config("html", {
+    filetypes = { "html", "templ" },
+    init_options = {
+        embedded_languages = {
+            javascript = true,
+            css = true,
+        },
     },
-	handlers = {
-		lsp.default_setup,
-        html = function()
-            require("lspconfig").html.setup({
-                filetypes = { "html", "templ" },
-                init_options = {
-                    embedded_languages = {
-                        javascript = true,
-                        css = true
-                    }
-                }
-            })
-        end,
-        gopls = function()
-            require("lspconfig").gopls.setup({
-                filetypes = { "go", "gomod", "gowork", "gotmpl" },
-                settings = {
-                    gopls = {
-                        analyses = {
-                            unusedparams = true,
-                        },
-                        staticcheck = true,
-                        hints = {
-                            assignVariableTypes = true,
-                            compositeLiteralFields = true,
-                            constantValues = true,
-                            functionTypeParameters = true,
-                            parameterNames = true,
-                            rangeVariableTypes = true,
-                        },
-                    },
+})
+
+vim.lsp.config("gopls", {
+    filetypes = { "go", "gomod", "gowork", "gotmpl" },
+    settings = {
+        gopls = {
+            analyses = {
+                unusedparams = true,
+            },
+            staticcheck = true,
+            hints = {
+                assignVariableTypes = true,
+                compositeLiteralFields = true,
+                constantValues = true,
+                functionTypeParameters = true,
+                parameterNames = true,
+                rangeVariableTypes = true,
+            },
+        },
+    },
+})
+
+vim.lsp.config("templ", {
+    filetypes = { "templ" },
+})
+
+vim.lsp.config("tailwindcss", {
+    filetypes = {
+        "html",
+        "css",
+        "scss",
+        "javascript",
+        "javascriptreact",
+        "typescript",
+        "typescriptreact",
+        "svelte",
+        "vue",
+        "templ",
+    },
+    init_options = {
+        userLanguages = {
+            templ = "html",
+        },
+    },
+    root_markers = {
+        "tailwind.config.js",
+        "tailwind.config.cjs",
+        "tailwind.config.mjs",
+        "tailwind.config.ts",
+        "input.css",
+        "package.json",
+        ".git",
+    },
+    settings = {
+        tailwindCSS = {
+            experimental = {
+                -- Tailwind v4 CSS-first entry (no tailwind.config.*)
+                configFile = "input.css",
+                classRegex = {
+                    [[class="([^"]*)"]],
+                    [[class: "([^"]*)"]],
                 },
-            })
-        end,
-        templ = function()
-            require("lspconfig").templ.setup({
-                filetypes = { "templ" },
-            })
-        end,
-        tailwindcss = function()
-            require("lspconfig").tailwindcss.setup({
-                filetypes = {
-                    "html",
-                    "css",
-                    "scss",
-                    "javascript",
-                    "javascriptreact",
-                    "typescript",
-                    "typescriptreact",
-                    "svelte",
-                    "vue",
-                    "templ",
-                },
-                init_options = {
-                    userLanguages = {
-                        templ = "html",
-                    },
-                },
-                root_dir = require('lspconfig.util').root_pattern(
-                    "tailwind.config.js",
-                    "tailwind.config.cjs",
-                    "package.json",
-                    ".git"
-                ) or vim.fn.getcwd(),
-                settings = {
-                    tailwindCSS = {
-                        experimental = {
-                            classRegex = {
-                                [[class="([^"]*)"]], -- Matches class="..."
-                                [[class: "([^"]*)"]], -- Matches class: "..."
-                            },
-                        },
-                        validate = true,
-                        lint = {
-                            cssConflict = "warning",
-                            invalidApply = "error",
-                            invalidConfigPath = "error",
-                            invalidScreen = "error",
-                            invalidTailwindDirective = "error",
-                            invalidVariant = "error",
-                            recommendedVariantOrder = "warning",
-                        },
-                    },
-                },
-            })
-        end,
-        ts_ls = function()
-            require("lspconfig").ts_ls.setup({
-                filetypes = {
-                    "javascript",
-                    "javascriptreact",
-                    "typescript",
-                    "typescriptreact",
-                    "templ", "html",
-                },
-                root_dir = require("lspconfig.util").root_pattern(
-                    "package.json",
-                    "tsconfig.json",
-                    "jsconfig.json",
-                    ".git"
-                ) or vim.fn.getcwd(),
-            })
-        end,
-        eslint = function ()
-            require("lspconfig").eslint.setup({
-                filetypes = {
-                    "javascript", "javascriptreact",
-                    "typescript", "typescriptreact",
-                    "html", "templ"
-                },
-                settings = {
-                    workingDirectory = { mode = "auto" },
-                }
-            })
-        end,
--- 		lua_ls = function()
--- 			local lua_opts = lsp.nvim_lua_ls()
--- 			require('lspconfig').lua_ls.setup(lua_opts)
--- 		end,
-	},
+            },
+            validate = true,
+            lint = {
+                cssConflict = "warning",
+                invalidApply = "error",
+                invalidConfigPath = "error",
+                invalidScreen = "error",
+                invalidTailwindDirective = "error",
+                invalidVariant = "error",
+                recommendedVariantOrder = "warning",
+            },
+        },
+    },
+})
+
+vim.lsp.config("ts_ls", {
+    filetypes = {
+        "javascript",
+        "javascriptreact",
+        "typescript",
+        "typescriptreact",
+        "templ",
+        "html",
+    },
+    root_markers = {
+        "package.json",
+        "tsconfig.json",
+        "jsconfig.json",
+        ".git",
+    },
+})
+
+vim.lsp.config("eslint", {
+    filetypes = {
+        "javascript",
+        "javascriptreact",
+        "typescript",
+        "typescriptreact",
+        "html",
+        "templ",
+    },
+    settings = {
+        workingDirectory = { mode = "auto" },
+    },
+})
+
+require("mason").setup({})
+require("mason-lspconfig").setup({
+    ensure_installed = {
+        "gopls",
+        "rust_analyzer",
+        "lua_ls",
+        "jdtls",
+        "bashls",
+        "cmake",
+        "clangd",
+        "html",
+        "pylsp",
+        "cssls",
+        "ts_ls",
+        "tailwindcss",
+        "eslint",
+        "htmx",
+        "templ",
+        "marksman",
+        "jsonls",
+        "yamlls",
+    },
 })
 
 lsp.setup()
 
 vim.diagnostic.config({
-    virtual_text = true
+    virtual_text = true,
 })
