@@ -68,6 +68,32 @@ vim.lsp.config("*", {
     capabilities = capabilities,
 })
 
+vim.lsp.config('pylsp', {
+    before_init = function(_, config)
+        local plugins = config.settings.pylsp.plugins
+        if not config.root_dir or (plugins.jedi and plugins.jedi.environment) then
+            return
+        end
+
+        for _, name in ipairs({ '.venv', 'venv' }) do
+            local python = vim.fs.joinpath(config.root_dir, name, 'bin', 'python')
+            if vim.fn.executable(python) == 1 then
+                plugins.jedi = vim.tbl_deep_extend('force', plugins.jedi or {}, {
+                    environment = python,
+                })
+                return
+            end
+        end
+    end,
+    settings = {
+        pylsp = {
+            plugins = {
+                pycodestyle = { ignore = { 'E501' } },
+            },
+        },
+    },
+})
+
 vim.lsp.config("html", {
     filetypes = { "html", "templ" },
     init_options = {
